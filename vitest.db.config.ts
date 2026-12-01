@@ -111,7 +111,8 @@ export default defineConfig({
     // `npm run test:db:coverage`; wired into CI's check job.
     coverage: {
       provider: "v8",
-      include: ["lib/**"],
+      // Source only: a bare lib/** hands docs (lib/**/AGENTS.md) to the parser.
+      include: ["lib/**/*.{ts,mjs}"],
       exclude: [
         // Test tiers — not production code.
         "lib/__tests__/**",
@@ -119,8 +120,6 @@ export default defineConfig({
         "lib/__action_tests__/**",
         // Generated / pure-data modules (no logic to exercise) — same list the
         // pure gate excludes so the denominators line up.
-        "lib/canonical-result-definitions.json", // generated (scripts/gen-canonical-result-definitions.ts); not TS
-        "lib/growth-charts.json", // generated (scripts/gen-growth-charts.ts); pure data
         "lib/supplement-catalog.ts", // hand-maintained pure data, no functions
       ],
       reporter: ["text", "text-summary"],
