@@ -146,7 +146,8 @@ export default defineConfig({
     // baseline would be one adding uncovered lib/** files, which no test tier can.
     coverage: {
       provider: "v8",
-      include: ["lib/**"],
+      // Source only: a bare lib/** hands docs (lib/**/AGENTS.md) to the parser.
+      include: ["lib/**/*.{ts,mjs}"],
       exclude: [
         // Test tiers — not production code.
         "lib/__tests__/**",
@@ -156,8 +157,6 @@ export default defineConfig({
         // from the denominator keeps the floor honest. Catalog modules that also
         // export functions (immunization-catalog, cvx-map, activities-catalog,
         // canonical-result-loinc) are intentionally KEPT in — they have logic.
-        "lib/canonical-result-definitions.json", // generated (scripts/gen-canonical-result-definitions.ts); not TS
-        "lib/growth-charts.json", // generated (scripts/gen-growth-charts.ts); pure data
         "lib/supplement-catalog.ts", // hand-maintained pure data, no functions
       ],
       reporter: ["text", "text-summary"],
