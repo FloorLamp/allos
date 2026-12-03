@@ -19,7 +19,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import path from "node:path";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { rawDb as db } from "@/lib/db";
 import {
   getLoginTelegram,
@@ -58,22 +58,20 @@ import { makeTmpDir } from "../__tests__/tmp-dir";
 
 // web-push routes by endpoint suffix so one send can hold both outcomes.
 vi.mock("web-push", () => ({
-  default: {
-    generateVAPIDKeys: () => ({
-      publicKey: "vapid-public-0001",
-      privateKey: "vapid-private-0001",
-    }),
-    setVapidDetails: () => {},
-    sendNotification: vi.fn(
-      async (sub: { endpoint: string }, _payload: string) => {
-        if (sub.endpoint.endsWith("/ok")) return;
-        const status = sub.endpoint.endsWith("/gone") ? 410 : 500;
-        throw Object.assign(new Error(`push ${status}`), {
-          statusCode: status,
-        });
-      }
-    ),
-  },
+  generateVAPIDKeys: () => ({
+    publicKey: "vapid-public-0001",
+    privateKey: "vapid-private-0001",
+  }),
+  setVapidDetails: () => {},
+  sendNotification: vi.fn(
+    async (sub: { endpoint: string }, _payload: string) => {
+      if (sub.endpoint.endsWith("/ok")) return;
+      const status = sub.endpoint.endsWith("/gone") ? 410 : 500;
+      throw Object.assign(new Error(`push ${status}`), {
+        statusCode: status,
+      });
+    }
+  ),
 }));
 
 const HA_URL = "http://homeassistant.local:8123/api/webhook/allos-lifecycle";
