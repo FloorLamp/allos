@@ -16,7 +16,7 @@ it("sends configured capcom aliases, authentication and Heavy images to /v1/mess
     for await (const chunk of req) body += chunk;
     requests.push({
       url: req.url,
-      key: req.headers["x-api-key"],
+      key: req.headers.authorization,
       body: JSON.parse(body),
     });
     res.setHeader("content-type", "application/json");
@@ -76,13 +76,17 @@ it("sends configured capcom aliases, authentication and Heavy images to /v1/mess
     expect(requests).toMatchObject([
       {
         url: "/v1/messages",
-        key: "capcom_synthetic",
+        key: "Bearer capcom_synthetic",
         body: {
           model: "default",
           messages: [{ content: [image, { type: "text" }] }],
         },
       },
-      { url: "/v1/messages", key: "capcom_synthetic", body: { model: "fast" } },
+      {
+        url: "/v1/messages",
+        key: "Bearer capcom_synthetic",
+        body: { model: "fast" },
+      },
     ]);
   } finally {
     server.closeAllConnections();
