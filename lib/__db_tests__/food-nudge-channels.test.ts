@@ -20,17 +20,15 @@ vi.mock("@/lib/notifications/telegram-api", async (importActual) => {
   return { ...actual, sendMessageRaw: vi.fn(async () => {}) };
 });
 vi.mock("web-push", () => ({
-  default: {
-    setVapidDetails: vi.fn(() => {}),
-    sendNotification: vi.fn(async () => {}),
-    generateVAPIDKeys: vi.fn(() => ({
-      publicKey: "test-public",
-      privateKey: "test-private",
-    })),
-  },
+  setVapidDetails: vi.fn(() => {}),
+  sendNotification: vi.fn(async () => {}),
+  generateVAPIDKeys: vi.fn(() => ({
+    publicKey: "test-public",
+    privateKey: "test-private",
+  })),
 }));
 
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { db } from "@/lib/db";
 import { setSetting } from "@/lib/settings";
 import { dispatch } from "@/lib/notifications";

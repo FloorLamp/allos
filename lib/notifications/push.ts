@@ -15,7 +15,7 @@
 //     granted ones). So a subscribed browser receives reminders for every profile
 //     that login manages — the sensible default for a personal/family instance.
 
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { db, writeTx } from "../db";
 import {
   getSetting,

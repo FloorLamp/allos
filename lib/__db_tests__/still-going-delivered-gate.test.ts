@@ -27,20 +27,18 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 // Every endpoint here ends `/gone`, so every browser answers 410 and the channel
 // prunes its whole audience without a single failure to report.
 vi.mock("web-push", () => ({
-  default: {
-    generateVAPIDKeys: () => ({
-      publicKey: "vapid-public-0001",
-      privateKey: "vapid-private-0001",
-    }),
-    setVapidDetails: () => {},
-    sendNotification: vi.fn(async (sub: { endpoint: string }) => {
-      if (sub.endpoint.endsWith("/ok")) return;
-      throw Object.assign(new Error("push 410"), { statusCode: 410 });
-    }),
-  },
+  generateVAPIDKeys: () => ({
+    publicKey: "vapid-public-0001",
+    privateKey: "vapid-private-0001",
+  }),
+  setVapidDetails: () => {},
+  sendNotification: vi.fn(async (sub: { endpoint: string }) => {
+    if (sub.endpoint.endsWith("/ok")) return;
+    throw Object.assign(new Error("push 410"), { statusCode: 410 });
+  }),
 }));
 
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { db, today } from "@/lib/db";
 import { getProfileSetting, setTimezone } from "@/lib/settings";
 import { getNotifyError } from "@/lib/notifications";
