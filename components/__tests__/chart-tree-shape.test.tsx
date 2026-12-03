@@ -43,20 +43,20 @@ import ZoneMinutesCard from "@/components/ZoneMinutesCard";
 // recharts sizes itself against a real box. jsdom has none, so every element
 // reports one: without this the ResponsiveContainer renders zero children and
 // every count below would be 0 — a fingerprint that passes on any tree at all.
+// Only the client (content) box: recharts sizes a Legend by its offset box, and
+// a 300px legend would leave the plot no room.
 const BOX_W = 600;
 const BOX_H = 300;
 
 beforeAll(() => {
-  for (const p of ["clientWidth", "offsetWidth"])
-    Object.defineProperty(HTMLElement.prototype, p, {
-      configurable: true,
-      get: () => BOX_W,
-    });
-  for (const p of ["clientHeight", "offsetHeight"])
-    Object.defineProperty(HTMLElement.prototype, p, {
-      configurable: true,
-      get: () => BOX_H,
-    });
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    get: () => BOX_W,
+  });
+  Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+    configurable: true,
+    get: () => BOX_H,
+  });
   global.ResizeObserver = class {
     constructor(private cb: ResizeObserverCallback) {}
     observe() {
