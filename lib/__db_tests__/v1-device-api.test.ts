@@ -45,6 +45,7 @@ import {
 } from "@/app/v1/practices/route";
 import { createWellnessPractice } from "@/lib/practice-store";
 import { deletePracticeSession } from "@/lib/practice-log";
+import { HABITAT_THINGS_TTL_MS } from "@/lib/device-practices";
 import { setTimezone } from "@/lib/settings";
 import { GET as labs } from "@/app/v1/labs/route";
 import { GET as marker } from "@/app/v1/marker/route";
@@ -81,6 +82,8 @@ let broken = false;
 // mid-answer) must still fail closed: the status is checked, not only the body.
 let failing = false;
 let habitatResponse = () => Response.json([]);
+let habitatCalls = 0;
+const habitatFetches = () => habitatCalls;
 
 function credential(answer: Answer): string {
   const token = `dev_${randomBytes(32).toString("base64url")}`;
@@ -95,6 +98,7 @@ beforeAll(() => {
     vi.fn(async (_url: unknown, init?: RequestInit) => {
       if (String(_url).startsWith("http://habitat.test/")) {
         expect(init?.headers).toEqual({ Authorization: "Bearer fake-habitat" });
+        habitatCalls++;
         return habitatResponse();
       }
       if (down) throw new Error("ECONNREFUSED");
@@ -1547,16 +1551,32 @@ describe("GET /v1/practices", () => {
       })
     );
     expect(await json(web)).toEqual(body);
+    // One entity-list fetch serves every request inside the TTL.
+    expect(habitatFetches()).toBe(1);
+    const linked = habitatResponse;
     habitatResponse = () => {
       throw new Error("offline");
     };
-    const offline = await json(await practices(req("/v1/practices", phone)));
-    expect(offline.practices).toEqual(
-      rows.map(({ thing: _thing, ...row }) => row)
-    );
-    vi.stubEnv("HABITAT_TOKEN", "");
-    expect(await json(await practices(req("/v1/practices", phone)))).toEqual(
-      offline
-    );
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(Date.now() + HABITAT_THINGS_TTL_MS);
+      const offline = await json(await practices(req("/v1/practices", phone)));
+      expect(habitatFetches()).toBe(2);
+      expect(offline.practices).toEqual(
+        rows.map(({ thing: _thing, ...row }) => row)
+      );
+      // A failed fetch is not cached: Habitat's recovery shows on the next read.
+      habitatResponse = linked;
+      expect(
+        await json(await practices(req("/v1/practices", phone)))
+      ).toMatchObject({ practices: rows });
+      expect(habitatFetches()).toBe(3);
+      vi.stubEnv("HABITAT_TOKEN", "");
+      expect(await json(await practices(req("/v1/practices", phone)))).toEqual(
+        offline
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

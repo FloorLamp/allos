@@ -2,22 +2,27 @@ import { getPracticeLedgerPage } from "./queries/wellness";
 
 type Thing = { id: string; url: string };
 
-async function habitatThings(): Promise<Map<string, Thing>> {
-  const things = new Map<string, Thing>();
-  const { HABITAT_URL, HABITAT_TOKEN } = process.env;
-  if (!HABITAT_URL || !HABITAT_TOKEN) return things;
+// Habitat's entity list is the whole house; links change rarely, so one fetch
+// serves every request for a minute. Failures are not cached.
+export const HABITAT_THINGS_TTL_MS = 60_000;
+let cached:
+  | { key: string; at: number; things: Promise<Map<string, Thing> | null> }
+  | undefined;
+
+async function fetchThings(
+  url: string,
+  token: string
+): Promise<Map<string, Thing> | null> {
   try {
-    const response = await fetch(
-      `${HABITAT_URL.replace(/\/$/, "")}/v1/entities`,
-      {
-        headers: { Authorization: `Bearer ${HABITAT_TOKEN}` },
-        signal: AbortSignal.timeout(3000),
-        cache: "no-store",
-      }
-    );
-    if (!response.ok) return things;
+    const response = await fetch(`${url.replace(/\/$/, "")}/v1/entities`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(3000),
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
     const entities: unknown = await response.json();
-    if (!Array.isArray(entities)) return things;
+    if (!Array.isArray(entities)) return null;
+    const things = new Map<string, Thing>();
     for (const entity of entities) {
       const id = entity?.attributes?.thing_id;
       if (
@@ -27,10 +32,33 @@ async function habitatThings(): Promise<Map<string, Thing>> {
       )
         things.set(entity.id, { id, url: `/things#${id}` });
     }
+    return things;
   } catch {
     // Habitat is optional; its outage must not hide the practice ledger.
+    return null;
   }
-  return things;
+}
+
+async function habitatThings(): Promise<Map<string, Thing>> {
+  const { HABITAT_URL, HABITAT_TOKEN } = process.env;
+  if (!HABITAT_URL || !HABITAT_TOKEN) return new Map();
+  const key = `${HABITAT_URL}\n${HABITAT_TOKEN}`;
+  if (
+    !cached ||
+    cached.key !== key ||
+    Date.now() - cached.at >= HABITAT_THINGS_TTL_MS
+  ) {
+    const entry = {
+      key,
+      at: Date.now(),
+      things: fetchThings(HABITAT_URL, HABITAT_TOKEN),
+    };
+    cached = entry;
+    void entry.things.then((things) => {
+      if (!things && cached === entry) cached = undefined;
+    });
+  }
+  return (await cached.things) ?? new Map();
 }
 
 export async function devicePractices(profileId: number) {
