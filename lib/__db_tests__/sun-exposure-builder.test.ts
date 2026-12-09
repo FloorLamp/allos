@@ -10,7 +10,7 @@ import {
   buildSunExposureFindings,
   collectCoachingFindings,
 } from "@/lib/rule-findings";
-import { setHomeLocation } from "@/lib/settings";
+import { setHomeLocation, setTimezone } from "@/lib/settings";
 import {
   dedupeKeyHasKnownPrefix,
   tierForDedupeKey,
@@ -96,6 +96,9 @@ describe("buildSunExposureFindings (#571)", () => {
 
   it("stays silent when plenty of daylight-outdoor time is logged", () => {
     const p = newProfile("sun-plenty");
+    // The home's own zone: under the UTC default, 10:00–12:00 is before a New York
+    // winter sunrise and the walks count as no daylight.
+    setTimezone(p, "America/New_York");
     const anchor = today(p);
     setHomeLocation(p, { lat: 40.7, lng: -74 });
     seedLowVitaminD(p, anchor, 22);
