@@ -105,13 +105,15 @@ const nextConfig = {
   // is a native module; @napi-rs/canvas is a native rasterizer and tesseract.js loads
   // WASM + worker assets — all used only in the OCR reconciliation fallback
   // (lib/pdf-ocr), reached via dynamic import so they never touch a normal request.
-  // Graduated out of `experimental` in Next 15 (was
+  // exceljs: its unzipper lazily requires the optional @aws-sdk/client-s3, which the
+  // bundler cannot resolve. Graduated out of `experimental` in Next 15 (was
   // experimental.serverComponentsExternalPackages).
   serverExternalPackages: [
     "better-sqlite3",
     "@napi-rs/canvas",
     "tesseract.js",
     "unpdf",
+    "exceljs",
   ],
   // Statically typed links (issue #285): Next generates a `Route` type from the
   // real `app/` tree, so an invalid pathname in any `<Link href>` — or in any
