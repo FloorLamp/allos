@@ -37,6 +37,20 @@ function doneExtraction(
   };
 }
 
+function mkCondition(name: string) {
+  return {
+    name,
+    code: null,
+    code_system: null,
+    status: null as string | null,
+    laterality: null,
+    severity: null,
+    stage: null,
+    onset_date: null,
+    resolved_date: null,
+  };
+}
+
 describe("extractionToPersistInput (AI path)", () => {
   it("resolves record dates: collected_date when ISO, else the fallback", () => {
     const input = extractionToPersistInput(
@@ -54,6 +68,44 @@ describe("extractionToPersistInput (AI path)", () => {
       "2099-12-31",
       "2099-12-31",
     ]);
+  });
+
+  it("resolves an old visit note's minor injury, and leaves a recent or lasting one active", () => {
+    const statuses = (visit: string, names: string[]) =>
+      extractionToPersistInput(
+        doneExtraction({
+          conditions: names.map((name) => ({
+            ...mkCondition(name),
+            status: "active",
+          })),
+          encounters: [
+            {
+              date: visit,
+              end_date: null,
+              type: "Office Visit",
+              class_code: "AMB",
+              reason: null,
+              diagnoses: [],
+              provider: null,
+              location: null,
+              notes: null,
+            },
+          ],
+        }),
+        visit
+      ).conditions.map((c) => [c.status, c.onset_date]);
+    const names = [
+      "Sprain of ligament of left ankle, initial encounter",
+      "Ankle fracture",
+      "Essential hypertension",
+    ];
+    expect(statuses("2020-01-15", names)).toEqual([
+      ["resolved", null],
+      ["active", null],
+      ["active", null],
+    ]);
+    const today = new Date().toISOString().slice(0, 10);
+    expect(statuses(today, names.slice(0, 1))).toEqual([["active", null]]);
   });
 
   it("carries the rich lab fields and leaves source/external_id null", () => {
