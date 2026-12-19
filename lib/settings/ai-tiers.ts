@@ -67,6 +67,14 @@ function heavyEnvDefault(
   }
 }
 
+// A capcom key belongs to the host's .env, where rotation writes it: the stored copy
+// only marks the tier as capcom's, so a rotated key needs no second write here.
+function currentKey(stored: string): string {
+  return stored.startsWith("capcom_")
+    ? process.env.CAPCOM_API_KEY || stored
+    : stored;
+}
+
 function readTier(db: SettingsDb, tier: TierName): TierConfig {
   const k = keys(tier);
   const envFor = (field: "shape" | "baseUrl" | "apiKey" | "model") =>
@@ -74,7 +82,7 @@ function readTier(db: SettingsDb, tier: TierName): TierConfig {
   return {
     apiShape: parseApiShape(getSetting(db, k.shape) ?? envFor("shape")),
     baseUrl: (getSetting(db, k.baseUrl) ?? envFor("baseUrl")).trim(),
-    apiKey: getSetting(db, k.apiKey) ?? envFor("apiKey"),
+    apiKey: currentKey(getSetting(db, k.apiKey) ?? envFor("apiKey")),
     model: (getSetting(db, k.model) ?? envFor("model")).trim(),
   };
 }

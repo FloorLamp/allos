@@ -82,6 +82,30 @@ describe("getTierConfigs — env fallback + settings override", () => {
     expect(heavy.apiKey).toBe("sk-db");
     expect(heavy.model).toBe("db-model");
   });
+
+  it("a capcom tier uses the key rotated in the env; another provider's key is untouched", () => {
+    const saved = process.env.CAPCOM_API_KEY;
+    const store = (tier: "heavy" | "light", apiKey: string) =>
+      setTierConfig(db, tier, {
+        apiShape: "anthropic",
+        baseUrl: "http://capcom.test",
+        model: "default",
+        apiKey,
+      });
+    try {
+      store("heavy", "capcom_before");
+      store("light", "sk-other");
+      process.env.CAPCOM_API_KEY = "capcom_after";
+      const { heavy, light } = getTierConfigs(db);
+      expect(heavy.apiKey).toBe("capcom_after");
+      expect(light.apiKey).toBe("sk-other");
+      delete process.env.CAPCOM_API_KEY;
+      expect(getTierConfigs(db).heavy.apiKey).toBe("capcom_before");
+    } finally {
+      if (saved === undefined) delete process.env.CAPCOM_API_KEY;
+      else process.env.CAPCOM_API_KEY = saved;
+    }
+  });
 });
 
 describe("setTierConfig — a blank key never wipes a stored secret", () => {
