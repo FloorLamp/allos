@@ -97,7 +97,8 @@ describe("buildSunExposureFindings (#571)", () => {
   it("stays silent when plenty of daylight-outdoor time is logged", () => {
     const p = newProfile("sun-plenty");
     const anchor = today(p);
-    setHomeLocation(p, { lat: 40.7, lng: -74 });
+    // The profile's clock is UTC, so home is on its meridian: 10:00 is daylight all year.
+    setHomeLocation(p, { lat: 40.7, lng: 0 });
     seedLowVitaminD(p, anchor, 22);
     // A daily 2-hour daytime walk across the window → far above the threshold.
     for (let i = 0; i < 30; i++) {
