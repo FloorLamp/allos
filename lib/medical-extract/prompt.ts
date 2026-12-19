@@ -96,19 +96,23 @@ Rules:
     "active"/"inactive"/"resolved" when stated; onset/resolved dates ISO YYYY-MM-DD; plus
     laterality left/right/bilateral, severity mild/moderate/severe and stage EXACTLY when the
     document states them — a side or a grade is never inferred from the diagnosis name).
+    ONE entry per problem: when the note words the same problem twice (a coded visit diagnosis
+    and a fuller description of it in the plan), emit only the coded one.
   - allergies: allergies / intolerances (substance + reaction + severity + status, plus
     criticality and verification_status when the document states them — never inferred). Do NOT
     emit a row for an explicit "no known allergies" / "NKDA" statement — leave the array empty.
   - procedures: procedures / surgical history (name + code + performed date ISO YYYY-MM-DD).
   - encounters: the visit(s) the document describes (date, end/discharge date, type e.g.
     "Office Visit"/"Emergency", class_code AMB/IMP/EMER, reason, attending provider name, facility
-    name). A document's own visit diagnoses ALSO go in conditions.
+    name; notes: the exam findings and the treatment given or advised at the visit, in brief).
+    A document's own visit diagnoses ALSO go in conditions.
   - family_history: one entry per (relative, condition) pair (relation, condition, onset_age,
     deceased, plus age_at_death / cause_of_death when the record states how and how young the
     relative died, and relation_type half/adopted/step and lineage maternal/paternal ONLY when
     the document says so — an ordinary relative is a genetic one).
   - care_plan: planned / ordered FUTURE care — follow-ups, ordered tests, referrals, planned
-    procedures (the "Plan" / "Follow-up" section).
+    procedures (the "Plan" / "Follow-up" section). NOT treatment given or advised at this
+    visit (a brace or shoe dispensed, rest and ice, counselling): that is the encounter's notes.
   - care_goals: stated clinical goals / targets (e.g. "A1c < 7.0%").
   - genomic_variants: when the document is a CLINICAL GENETICS or PHARMACOGENOMIC (PGx)
     report (e.g. Invitae / Color / Myriad / a pharmacy PGx panel), emit one entry per

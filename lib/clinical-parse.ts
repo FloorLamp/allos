@@ -209,13 +209,13 @@ export function isPregnancyStateOrAdministrative(input: {
 // sinusitis" contains "sinusitis"; "allergic rhinitis" contains "rhinitis"). This
 // is the exclusion discipline — the guard wins over any acute match.
 const CHRONIC_CAPABLE =
-  /\b(?:chronic|hypertension|hypertensive|asthma|diabet|copd|emphysema|heart failure|\bchf\b|cardiomyopathy|coronary|chronic kidney|\bckd\b|allergic|migraine|hyperlipidemia|hypercholesterol|dyslipidemia|hypothyroid|hyperthyroid|depress|anxiety|arthritis|\bgerd\b|gastroesophageal reflux|epilepsy|seizure disorder|cancer|malignan|neoplasm|obesity|osteoporosis|osteoarthritis|fibromyalgia|apnea|eczema|psoriasis|recurrent)\b/;
+  /\b(?:chronic|hypertension|hypertensive|asthma|diabet|copd|emphysema|heart failure|\bchf\b|cardiomyopathy|coronary|chronic kidney|\bckd\b|allergic|migraine|hyperlipidemia|hypercholesterol|dyslipidemia|hypothyroid|hyperthyroid|depress|anxiety|arthritis|\bgerd\b|gastroesophageal reflux|epilepsy|seizure disorder|cancer|malignan|neoplasm|obesity|osteoporosis|osteoarthritis|fibromyalgia|apnea|eczema|psoriasis|recurrent|sequela|tear|rupture|fracture|dislocation)\b/;
 
 // Curated acute / self-limited condition names (conservative — matches the issue's
-// exemplars plus the common acute infections). Kept deliberately tight; the
+// exemplars plus the common acute infections and minor injuries). Kept deliberately tight; the
 // CHRONIC_CAPABLE guard above excludes any chronic-capable relative first.
 const SELF_LIMITED_NAME =
-  /\b(?:fever|febrile|acute upper respiratory|upper respiratory (?:tract )?infection|viral (?:syndrome|infection|illness)|otitis media|influenza|\bflu\b|cough|pharyngitis|sore throat|strep(?:tococcal)? throat|tonsillitis|bronchitis|sinusitis|nasopharyngitis|common cold|laryngitis|croup|conjunctivitis|rhinitis|gastroenteritis|\bnausea\b|vomiting|diarrhea)\b/;
+  /\b(?:fever|febrile|acute upper respiratory|upper respiratory (?:tract )?infection|viral (?:syndrome|infection|illness)|otitis media|influenza|\bflu\b|cough|pharyngitis|sore throat|strep(?:tococcal)? throat|tonsillitis|bronchitis|sinusitis|nasopharyngitis|common cold|laryngitis|croup|conjunctivitis|rhinitis|gastroenteritis|\bnausea\b|vomiting|diarrhea|sprain|contusion|abrasion)\b/;
 
 // ICD-10 code prefixes for the same acute set — a backstop when the narrative name
 // is unusual. Deliberately excludes chronic siblings (no J41 chronic bronchitis /

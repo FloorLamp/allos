@@ -46,6 +46,7 @@ import { toFamilyLineage, toFamilyRelationType } from "./family-relation";
 import { normalizeCanonicalKey } from "./canonical-name";
 import { derivedInputsMetricFor } from "./trend-metric-analytes";
 import {
+  decideImportedConditionStatus,
   toAllergyCriticality,
   toAllergyStatus,
   toAllergyVerificationStatus,
@@ -917,19 +918,30 @@ export function extractionToPersistInput(
     onset_date: a.onset_date,
     external_id: null,
   }));
+  // In a one-visit note the visit ages its diagnoses, so an old self-limited one is
+  // resolved, not active forever. It is never stored as the onset: the problem may be
+  // older. The model's "active" is never the clinician's word.
+  const visitDate =
+    result.encounters.length === 1 ? result.encounters[0].date : null;
   const conditions: PersistCondition[] = result.conditions.map((c) => ({
     name: c.name,
     code: c.code,
     code_system: c.code_system,
-    status: toConditionStatus(c.status),
+    ...decideImportedConditionStatus({
+      name: c.name,
+      code: c.code,
+      status: toConditionStatus(c.status),
+      onsetDate: c.onset_date ?? visitDate,
+      resolvedDate: c.resolved_date,
+      explicitStatus: false,
+    }),
+    onset_date: c.onset_date,
     // Side / grade coerced onto the CHECK sets here (#1403), one shared coercion
     // (lib/condition-attributes), so an off-vocabulary model string lands as
     // unstated instead of failing the INSERT. Stage is free text by design.
     laterality: toConditionLaterality(c.laterality),
     severity: toConditionSeverity(c.severity),
     stage: toConditionStage(c.stage),
-    onset_date: c.onset_date,
-    resolved_date: c.resolved_date,
     external_id: null,
   }));
   const encounters: PersistEncounter[] = result.encounters.map((e) => ({
