@@ -110,6 +110,8 @@ const nextConfig = {
   serverExternalPackages: [
     "better-sqlite3",
     "@napi-rs/canvas",
+    // Its streaming reader loads unzipper, whose optional AWS client we don't install.
+    "exceljs",
     "tesseract.js",
     "unpdf",
   ],
