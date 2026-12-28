@@ -10,6 +10,13 @@ function clipboard(writeText: ReturnType<typeof vi.fn>) {
   });
 }
 
+// jsdom schedules its rendering update (one frame, 1000/60 ms) on a DOM style
+// change through the same faked setTimeout; run it so the count is the
+// component's own timers.
+function runRenderingFrame() {
+  act(() => vi.advanceTimersByTime(17));
+}
+
 describe("CreatedShareLink", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
@@ -46,8 +53,10 @@ describe("CreatedShareLink", () => {
     act(() => vi.runOnlyPendingTimers());
 
     await act(async () => fireEvent.click(copy));
+    runRenderingFrame();
     expect(vi.getTimerCount()).toBe(1);
     view.unmount();
+    runRenderingFrame();
     expect(vi.getTimerCount()).toBe(0);
   });
 

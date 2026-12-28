@@ -49,6 +49,16 @@ describe("NPI detection", () => {
     expect(scanText(`npi: "1234567893"`)).toHaveLength(0);
   });
 
+  it("does not flag a Luhn-valid run inside a sha256 digest", () => {
+    const digest = `115c0283a4266dd3efe6c0cd${REAL_SHAPED_NPI}d8fd66fb8b4fd2eebbaee2ff7d27b8`;
+    expect(
+      scanText(`FROM node:24-slim@sha256:${digest} AS runner`)
+    ).toHaveLength(0);
+    expect(scanText(`code=abc${REAL_SHAPED_NPI}`).map((f) => f.kind)).toContain(
+      "npi"
+    );
+  });
+
   it("never emits the raw NPI in the redacted snippet", () => {
     const [finding] = scanText(`npi="${REAL_SHAPED_NPI}"`);
     expect(finding.snippetRedacted).not.toContain(REAL_SHAPED_NPI);
