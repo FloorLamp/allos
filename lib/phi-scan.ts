@@ -94,6 +94,17 @@ export function isSyntheticNpi(digits: string): boolean {
 // (e.g. hex-ish ids) don't count as digit boundaries but adjacent digits do.
 const NPI_RE = /(?<![0-9])\d{10}(?![0-9])/g;
 
+// A digit run inside a hex run this long is part of a digest (sha256 image pins,
+// content hashes), not an identifier.
+const DIGEST_MIN_HEX = 32;
+const HEX = /[0-9a-fA-F]/;
+
+function insideDigest(text: string, start: number, end: number): boolean {
+  while (start > 0 && HEX.test(text[start - 1])) start--;
+  while (end < text.length && HEX.test(text[end])) end++;
+  return end - start >= DIGEST_MIN_HEX;
+}
+
 // ---------------------------------------------------------------------------
 // US phone (NANP)
 // ---------------------------------------------------------------------------
@@ -188,7 +199,11 @@ export function scanLine(
 
   for (const m of text.matchAll(NPI_RE)) {
     const val = m[0];
-    if (isLuhnValidNpi(val) && !isSyntheticNpi(val)) {
+    if (
+      isLuhnValidNpi(val) &&
+      !isSyntheticNpi(val) &&
+      !insideDigest(text, m.index, m.index + val.length)
+    ) {
       findings.push({
         kind: "npi",
         line: lineNo,
