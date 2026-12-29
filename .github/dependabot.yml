@@ -22,6 +22,11 @@ updates:
     commit-message:
       prefix: ""
       prefix-development: ""
+    # Wait out fresh releases (yanked or compromised versions surface early);
+    # majors wait longer. Security updates are not delayed.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
     groups:
       npm-minor-and-patch:
         update-types:
@@ -40,6 +45,8 @@ updates:
     # ecosystem has no development dependencies to distinguish.
     commit-message:
       prefix: ""
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         update-types:
@@ -54,6 +61,8 @@ updates:
     labels: ["dependencies"]
     commit-message:
       prefix: ""
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: "node"
         update-types: ["version-update:semver-major"]
